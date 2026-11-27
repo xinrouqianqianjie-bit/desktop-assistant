@@ -1,0 +1,35 @@
+name: Build APK
+
+# 触发方式：推到 main 分支就自动打，或者在 Actions 页面手动点 Run workflow
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  UV_PYTHON: "3.12"
+  PYTHONUTF8: 1
+  FLET_CLI_NO_RICH_OUTPUT: 1
+
+jobs:
+  build-apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Build APK
+        shell: bash
+        run: |
+          uv run flet build apk --yes --verbose
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-assistant-apk
+          path: build/apk
+          if-no-files-found: error
