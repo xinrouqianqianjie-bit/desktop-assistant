@@ -25,7 +25,7 @@ jobs:
       - name: Build APK
         shell: bash
         run: |
-          uv run flet build apk --yes --verbose
+          uv run --with "flet-cli==0.28.3" flet build apk --yes --verbose
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
