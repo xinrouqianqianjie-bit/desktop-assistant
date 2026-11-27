@@ -1,0 +1,31 @@
+[project]
+name = "desktop-assistant"
+version = "1.0.0"
+description = "手机连接 Windows 桌面端：传文件、远程控制、收发数据、显示桌面"
+requires-python = ">=3.10"
+dependencies = [
+  "flet==0.28.3",
+  "requests",
+  "websocket-client",
+]
+
+# Flet 打包配置
+# 重要：flet==0.28.3 必须锁定，1.x 移除了 ft.app()，main.py 会报错。
+# 如果同时有 pyproject.toml 和 requirements.txt，
+# flet build 会忽略 requirements.txt，所以依赖写在这里。
+[tool.flet]
+org = "com.gxfs"
+product = "桌面助手"
+company = "GX"
+copyright = "Copyright (C) 2026 by GX"
+build_number = 1
+
+[tool.flet.app]
+# 入口在 src/main.py，图标在 src/assets/icon.png
+path = "src"
+module = "main"
+
+[tool.flet.android]
+min_sdk_version = 21
+target_sdk_version = 34
+split_per_abi = false
