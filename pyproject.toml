@@ -15,7 +15,7 @@ dependencies = [
 # flet build 会忽略 requirements.txt，所以依赖写在这里。
 [tool.flet]
 org = "com.gxfs"
-product = "桌面助手"
+product = "扶绥老李_桌面助手"
 company = "GX"
 copyright = "Copyright (C) 2026 by GX"
 build_number = 1

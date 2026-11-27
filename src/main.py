@@ -114,6 +114,15 @@ class DesktopClient:
         if self.ws:
             self.ws.send(json.dumps({"type": "text", "content": content}))
 
+    def disconnect(self):
+        """主动断开 WebSocket，桌面端会收到断开并清理该连接"""
+        if self.ws:
+            try:
+                self.ws.close()
+            except Exception:
+                pass
+            self.ws = None
+
 
 def main(page: ft.Page):
     page.title = "桌面连接助手 v2"
@@ -128,7 +137,7 @@ def main(page: ft.Page):
     msg_field = ft.TextField(label="输入消息 / 数据", expand=True)
     file_list = ft.ListView(expand=True, spacing=6)
     log_text = ft.Text("", size=12, color=ft.Colors.GREY)
-    desktop_img = ft.Image(fit=ft.ImageFit.CONTAIN, expand=True)
+    desktop_img = ft.Image(fit=ft.ImageFit.CONTAIN, expand=True, visible=False)
     watching = {"on": False}
 
     def add_msg(text, me=False):
@@ -153,6 +162,15 @@ def main(page: ft.Page):
             client.start_websocket(lambda t: add_msg(f"桌面: {t}"),
                                    lambda: toast("WebSocket 已断开"))
             refresh_files()
+        page.update()
+
+    def disconnect_click(_e):
+        watching["on"] = False
+        desktop_img.visible = False
+        client.disconnect()
+        status_text.value = "未连接"
+        status_text.color = ft.Colors.RED
+        add_msg("已断开连接")
         page.update()
 
     def send_click(_e):
@@ -202,6 +220,7 @@ def main(page: ft.Page):
         b64 = client.screenshot_b64()
         if b64:
             desktop_img.src_base64 = b64
+            desktop_img.visible = True
             page.update()
 
     def watch_loop():
@@ -251,7 +270,8 @@ def main(page: ft.Page):
 
     page.add(ft.Column([
         ft.Text("连接 Windows 桌面端", size=22, weight=ft.FontWeight.BOLD),
-        ft.Row([ip_field, ft.ElevatedButton("连接", on_click=connect_click)]),
+        ft.Row([ip_field, ft.ElevatedButton("连接", on_click=connect_click),
+                ft.ElevatedButton("断开", on_click=disconnect_click)]),
         status_text, log_text,
         ft.Divider(), tabs,
         ft.Text("提示: 手机和电脑要在同一个 Wi-Fi。", size=12, color=ft.Colors.GREY),
